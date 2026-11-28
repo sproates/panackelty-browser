@@ -15,10 +15,12 @@ validation and structured failures are exercised alongside the existing examples
 CI downloads the published alpha.16 runtime bundle and verifies its pinned SHA-256;
 the matching core checkout supplies only the native comparison tool and fixtures.
 
-Browser artifact `0.4.0` uses the alpha.16 compiler and standard library.
+Browser artifact `0.4.1` uses the alpha.16 compiler and standard library.
 The website promotes this artifact through a separate dependency update.
 Alpha.16 adds anonymous functions, retained closures and State; these are tested
 in the real browser worker. Nested standard-library imports are supported.
+The runtime imports only the WASI modules it uses, avoiding unused persistent-file
+and tracing modules and reducing parallel requests on bounded preview servers.
 HTTP networking is unavailable in this browser profile; use the native
 toolchain for HTTP clients and servers.
 
