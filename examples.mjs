@@ -68,22 +68,30 @@ main(): Void {
 }
 `,
   anonymous: `main(): Void {
-  names: [Str] = ["Zoe", "Ada", "Sam"]
-  greetings = names.map((name) => "Hello, " + name + "!")
-  ordered = greetings.sort_by((left, right) => left < right)
-  for greeting in ordered { print(greeting) }
+  scores: [Nat] = [82, 47, 65]
+  // This function is used here, once, by map.
+  results = scores.map((score) =>
+    if score >= 50 { "Pass" } else { "Try again" }
+  )
+  for result in results { print(result) }
 }
 `,
-  closures: `pure make_greeting(prefix: Str): PureFn[Str,Str] {
-  (name: Str) => prefix + ", " + name + "!"
+  closures: `pure delivery_price(base_fee: Nat): PureFn[Nat,Nat] {
+  // The returned function keeps base_fee for later calls.
+  (items: Nat) => base_fee + items * 2
 }
 
 main(): Void {
-  friendly = make_greeting("Hello")
-  formal = make_greeting("Welcome")
-  print(friendly.call("Ada"))
-  print(formal.call("Sam"))
-  print(friendly.call("Zoe"))
+  standard = delivery_price(5)
+  express = delivery_price(12)
+
+  // delivery_price has finished. Each function still knows its own fee.
+  print("Standard delivery, 3 items:")
+  print(standard.call(3))
+  print("Express delivery, 3 items:")
+  print(express.call(3))
+  print("Standard delivery, 1 item:")
+  print(standard.call(1))
 }
 `,
   state: `import stdlib/state as state
@@ -219,15 +227,15 @@ export const exampleGuides = {
   },
   "anonymous": {
     "title": "Anonymous functions",
-    "description": "Write a short function where you use it. map creates greetings, then sort_by puts them in alphabetical order. The array types supply the callback parameter types.",
-    "edit": "Reverse the sort by changing left < right to left > right.",
-    "expected": "Hello, Ada!\nHello, Sam!\nHello, Zoe!\n"
+    "description": "map applies this small unnamed function to each score. It uses only its score parameter to choose a result; it does not retain any surrounding values. There is no separate function declaration to look up.",
+    "edit": "Change the pass threshold from 50 to 70. Only the first score will pass.",
+    "expected": "Pass\nTry again\nPass\n"
 },
   "closures": {
     "title": "Closures that remember",
-    "description": "make_greeting returns a function that retains its prefix after make_greeting has returned. friendly and formal keep different prefixes. Calling one does not change the other.",
-    "edit": "Change Hello to Hi, or call formal with another name. Each returned function keeps the prefix it was given.",
-    "expected": "Hello, Ada!\nWelcome, Sam!\nHello, Zoe!\n"
+    "description": "delivery_price creates a function configured with a base fee. standard retains 5; express retains 12. Their creator has finished, but those fees remain available when you call the returned functions later. Both charge another 2 per item.",
+    "edit": "Change the express base fee from 12 to 20. The express result changes to 26; the two standard results stay 11 and 7.",
+    "expected": "Standard delivery, 3 items:\n11\nExpress delivery, 3 items:\n18\nStandard delivery, 1 item:\n7\n"
 },
   "state": {
     "title": "A shared counter",

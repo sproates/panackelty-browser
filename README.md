@@ -19,7 +19,7 @@ Browser artifact `0.4.2` uses the alpha.16 compiler and standard library.
 The website promotes this artifact through a separate dependency update.
 Alpha.16 adds anonymous functions, retained closures and State; these are tested
 in the real browser worker. The example picker includes anonymous callbacks,
-retained greeting closures and a shared State counter, each with expected output
+retained delivery-price closures and a shared State counter, each with expected output
 and an edit to try. Nested standard-library imports are supported.
 The runtime imports only the WASI modules it uses, avoiding unused persistent-file
 and tracing modules and reducing parallel requests on bounded preview servers.
