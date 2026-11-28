@@ -67,6 +67,47 @@ main(): Void {
   for score in ordered { print(score) }
 }
 `,
+  anonymous: `main(): Void {
+  scores: [Nat] = [82, 47, 65]
+  // This function is used here, once, by map.
+  results = scores.map((score) =>
+    if score >= 50 { "Pass" } else { "Try again" }
+  )
+  for result in results { print(result) }
+}
+`,
+  closures: `pure delivery_price(base_fee: Nat): PureFn[Nat,Nat] {
+  // The returned function keeps base_fee for later calls.
+  (items: Nat) => base_fee + items * 2
+}
+
+main(): Void {
+  standard = delivery_price(5)
+  express = delivery_price(12)
+
+  // delivery_price has finished. Each function still knows its own fee.
+  print("Standard delivery, 3 items:")
+  print(standard.call(3))
+  print("Express delivery, 3 items:")
+  print(express.call(3))
+  print("Standard delivery, 1 item:")
+  print(standard.call(1))
+}
+`,
+  state: `import stdlib/state as state
+
+main(): Void {
+  // Both callbacks retain a handle to the same counter.
+  count = state.create[Nat](0)
+  next = () => state.update(count, (current: Nat) => current + 1)
+  current = () => state.read(count)
+
+  print(current.call())
+  print(next.call())
+  print(next.call())
+  print(current.call())
+}
+`,
   results: `pure greeting(name: Option[Str]): Str {
   match name {
     Some(value) => "Hello, \${value}",
@@ -184,6 +225,24 @@ export const exampleGuides = {
     "edit": "Change the minimum score from 50 to 70, or add another score to the input array.",
     "expected": "Passing scores with bonus:\n55\n65\n85\n95\n"
   },
+  "anonymous": {
+    "title": "Anonymous functions",
+    "description": "map applies this small unnamed function to each score. It uses only its score parameter to choose a result; it does not retain any surrounding values. There is no separate function declaration to look up.",
+    "edit": "Change the pass threshold from 50 to 70. Only the first score will pass.",
+    "expected": "Pass\nTry again\nPass\n"
+},
+  "closures": {
+    "title": "Closures that remember",
+    "description": "delivery_price creates a function configured with a base fee. standard retains 5; express retains 12. Their creator has finished, but those fees remain available when you call the returned functions later. Both charge another 2 per item.",
+    "edit": "Change the express base fee from 12 to 20. The express result changes to 26; the two standard results stay 11 and 7.",
+    "expected": "Standard delivery, 3 items:\n11\nExpress delivery, 3 items:\n18\nStandard delivery, 1 item:\n7\n"
+},
+  "state": {
+    "title": "A shared counter",
+    "description": "state.create makes a cell: a value shared through a handle. These two closures retain the same handle. next changes the value with state.update; current reads it without changing it. Mutation is explicit, rather than a hidden captured mutable variable. Each Run starts a fresh program and counter.",
+    "edit": "Add another print(next.call()) before the final read. The read will show the latest count. Changing the initial 0 changes where counting starts.",
+    "expected": "0\n1\n2\n2\n"
+},
   "results": {
     "title": "Success, absence and failure",
     "description": "Option represents a possibly missing value; Result represents a calculation that can fail. Pattern matching handles each case explicitly.",
