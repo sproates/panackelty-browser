@@ -46,6 +46,10 @@ tests, Check packages the exact tested `build/playground` tree and publishes
 `playground.tar.gz` plus `SHA256SUMS` under the browser package version tag
 (initially `v0.1.0`). Pull requests exercise packaging but never publish releases.
 The release job has write access; browser builds and tests have read access only.
+If a main-branch publication run is missing or needs recovery, dispatch Check on
+`main` explicitly. This executes the same build, runtime, browser and packaging
+checks before the existing immutable publisher; dispatching another branch does
+not publish.
 When squashing a development PR, supply an explicit merge subject and body without
 CI-skip directives. GitHub also checks the commit body: copying development commit
 messages into it can suppress the main-branch publication run.
