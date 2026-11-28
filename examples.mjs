@@ -67,6 +67,39 @@ main(): Void {
   for score in ordered { print(score) }
 }
 `,
+  anonymous: `main(): Void {
+  names: [Str] = ["Zoe", "Ada", "Sam"]
+  greetings = names.map((name) => "Hello, " + name + "!")
+  ordered = greetings.sort_by((left, right) => left < right)
+  for greeting in ordered { print(greeting) }
+}
+`,
+  closures: `pure make_greeting(prefix: Str): PureFn[Str,Str] {
+  (name: Str) => prefix + ", " + name + "!"
+}
+
+main(): Void {
+  friendly = make_greeting("Hello")
+  formal = make_greeting("Welcome")
+  print(friendly.call("Ada"))
+  print(formal.call("Sam"))
+  print(friendly.call("Zoe"))
+}
+`,
+  state: `import stdlib/state as state
+
+main(): Void {
+  // Both callbacks retain a handle to the same counter.
+  count = state.create[Nat](0)
+  next = () => state.update(count, (current: Nat) => current + 1)
+  current = () => state.read(count)
+
+  print(current.call())
+  print(next.call())
+  print(next.call())
+  print(current.call())
+}
+`,
   results: `pure greeting(name: Option[Str]): Str {
   match name {
     Some(value) => "Hello, \${value}",
@@ -184,6 +217,24 @@ export const exampleGuides = {
     "edit": "Change the minimum score from 50 to 70, or add another score to the input array.",
     "expected": "Passing scores with bonus:\n55\n65\n85\n95\n"
   },
+  "anonymous": {
+    "title": "Anonymous functions",
+    "description": "Write a short function where you use it. map creates greetings, then sort_by puts them in alphabetical order. The array types supply the callback parameter types.",
+    "edit": "Reverse the sort by changing left < right to left > right.",
+    "expected": "Hello, Ada!\nHello, Sam!\nHello, Zoe!\n"
+},
+  "closures": {
+    "title": "Closures that remember",
+    "description": "make_greeting returns a function that retains its prefix after make_greeting has returned. friendly and formal keep different prefixes. Calling one does not change the other.",
+    "edit": "Change Hello to Hi, or call formal with another name. Each returned function keeps the prefix it was given.",
+    "expected": "Hello, Ada!\nWelcome, Sam!\nHello, Zoe!\n"
+},
+  "state": {
+    "title": "A shared counter",
+    "description": "state.create makes a cell: a value shared through a handle. These two closures retain the same handle. next changes the value with state.update; current reads it without changing it. Mutation is explicit, rather than a hidden captured mutable variable. Each Run starts a fresh program and counter.",
+    "edit": "Add another print(next.call()) before the final read. The read will show the latest count. Changing the initial 0 changes where counting starts.",
+    "expected": "0\n1\n2\n2\n"
+},
   "results": {
     "title": "Success, absence and failure",
     "description": "Option represents a possibly missing value; Result represents a calculation that can fail. Pattern matching handles each case explicitly.",
