@@ -4,32 +4,21 @@ Browser/WebAssembly playground for [Panackelty](https://github.com/sproates/pana
 
 This repository owns the browser-specific WASI build, host adapter, JavaScript runtime, playground UI and real-browser validation. Panackelty core remains the source of the language/compiler, VM implementation, standard library and bytecode contract.
 
-## Alpha.16 release preparation
-
-This branch prepares browser package `0.4.0`. Local preflight against the alpha.16
-release candidate passes 29 runtime/asset/release tests and 30 real-browser checks
-across Chromium, Firefox and WebKit. Nested stdlib modules, anonymous functions,
-retained closures and State are covered. Native-resource adapters retain explicit
-unsupported results; browser sandbox limits are unchanged.
-
-Publication is pending the verified alpha.16 runtime bundle. Before merging,
-replace the alpha.15 workflow/source/checksum pins and UI/reference version below
-with the exact released alpha.16 inputs, then run the hosted checks. The final
-website promotion follows the browser release.
-
 ## Core dependency
 
 CI pins an exact Panackelty core commit and materializes its versioned `browser-runtime-bundle`. The bundle contains matched VM build inputs, compiler seed and standard library with provenance hashes. This repository never follows core `main` implicitly.
 
-The alpha.15 browser build pins core
-`eb2e5f91c07bb0f2c91fa49ee82a8d770147fb9d`. Compiler, VM and library inputs
+The alpha.16 browser build pins core
+`5e9fc13eccec0ed4c77db8ac0f961e07533cf3e4`. Compiler, VM and library inputs
 must move together. Guarded types use an explicit candidate binding (`where value => ...`). Runtime
 validation and structured failures are exercised alongside the existing examples.
-CI downloads the published alpha.15 runtime bundle and verifies its pinned SHA-256;
+CI downloads the published alpha.16 runtime bundle and verifies its pinned SHA-256;
 the matching core checkout supplies only the native comparison tool and fixtures.
 
-Browser artifact `0.3.0` uses the alpha.15 compiler and standard library.
+Browser artifact `0.4.0` uses the alpha.16 compiler and standard library.
 The website promotes this artifact through a separate dependency update.
+Alpha.16 adds anonymous functions, retained closures and State; these are tested
+in the real browser worker. Nested standard-library imports are supported.
 HTTP networking is unavailable in this browser profile; use the native
 toolchain for HTTP clients and servers.
 
@@ -78,7 +67,7 @@ No website deployment occurs from this repository.
 
 This repository owns the complete suite migrated from core: the runtime tests
 (including all 145 VM corpus cases: 131 exact results and 14 explicit host
-rejections), the asset identity test, release safety tests, and nine browser
+rejections), the asset identity test, release safety tests, and ten browser
 scenarios in each of Chromium, Firefox and WebKit. These cover every example,
 native CLI output and bytecode equivalence, bounds, cancellation, timeout,
 diagnostics, host restrictions, layout, navigation and real HTTP cache upgrades.

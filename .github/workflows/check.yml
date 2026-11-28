@@ -19,13 +19,13 @@ jobs:
       - uses: actions/checkout@v6
         with:
           repository: sproates/panackelty
-          ref: eb2e5f91c07bb0f2c91fa49ee82a8d770147fb9d
+          ref: 5e9fc13eccec0ed4c77db8ac0f961e07533cf3e4
           path: core
           persist-credentials: false
-      - name: Fetch verified alpha.15 browser-runtime bundle
+      - name: Fetch verified alpha.16 browser-runtime bundle
         run: |
-          curl --fail --location --retry 3 https://github.com/sproates/panackelty/releases/download/v0.1.0-alpha.15/panackelty-browser-runtime-0.1.0-alpha.15.tar.gz -o "$RUNNER_TEMP/browser-runtime.tar.gz"
-          echo "fe7fd9cdddd378ff4c173cd3c075a912633cce3031d035cda1122274780bb2e3  $RUNNER_TEMP/browser-runtime.tar.gz" | sha256sum --check
+          curl --fail --location --retry 3 https://github.com/sproates/panackelty/releases/download/v0.1.0-alpha.16/panackelty-browser-runtime-0.1.0-alpha.16.tar.gz -o "$RUNNER_TEMP/browser-runtime.tar.gz"
+          echo "682565019663ad5ceb2394f3a1d90dfc144e2636ce9bfb2fa03b5ef845d2322b  $RUNNER_TEMP/browser-runtime.tar.gz" | sha256sum --check
           tar -xzf "$RUNNER_TEMP/browser-runtime.tar.gz" -C "$RUNNER_TEMP"
           mv "$RUNNER_TEMP/browser-runtime" core-runtime
       - uses: actions/setup-node@v6
