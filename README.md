@@ -44,6 +44,9 @@ tests, Check packages the exact tested `build/playground` tree and publishes
 `playground.tar.gz` plus `SHA256SUMS` under the browser package version tag
 (initially `v0.1.0`). Pull requests exercise packaging but never publish releases.
 The release job has write access; browser builds and tests have read access only.
+When squashing a development PR, supply an explicit merge subject and body without
+CI-skip directives. GitHub also checks the commit body: copying development commit
+messages into it can suppress the main-branch publication run.
 
 The [Panackelty website repository](https://github.com/sproates/panackelty-website)
 owns the main site, including the `/playground/` route and its deployment.
