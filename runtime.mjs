@@ -1,4 +1,6 @@
-import {WASI, File, OpenFile, Directory, PreopenDirectory, ConsoleStdout, wasi as constants} from './vendor/index.js';
+import WASI from './vendor/wasi.js';
+import {File, OpenFile, Directory, PreopenDirectory, ConsoleStdout} from './vendor/fs_mem.js';
+import * as constants from './vendor/wasi_defs.js';
 
 export const SOURCE_LIMIT = 32768;
 export const OUTPUT_LIMIT = 32768;

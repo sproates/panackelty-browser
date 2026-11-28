@@ -193,7 +193,7 @@ test('a cached deployment reloads a matching new example, worker and library', a
     await expect(page.locator('#source')).toHaveValue(/print\(cache_revision\(\)\)/);
     await page.getByRole('button', {name:'Run program', exact:true}).click();
     await expect(page.locator('#output')).toHaveText('Updated library!\n');
-    for (const name of ['app.mjs', 'examples.mjs', 'controller.mjs', 'worker.mjs', 'runtime.mjs', 'vendor/index.js', 'compiler.bc.gz', 'stdlib.json', 'vm.wasm', 'style.css', 'site.css']) {
+    for (const name of ['app.mjs', 'examples.mjs', 'controller.mjs', 'worker.mjs', 'runtime.mjs', 'vendor/wasi.js','vendor/fs_mem.js','vendor/wasi_defs.js','vendor/fd.js', 'compiler.bc.gz', 'stdlib.json', 'vm.wasm', 'style.css', 'site.css']) {
       expect(requests).toContain(`/assets/${nextVersion}/${name}`);
     }
     expect(requests.some(name => name.includes(oldVersion))).toBe(false);
