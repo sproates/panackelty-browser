@@ -104,3 +104,39 @@ Value *filesystem_stage_call(VM *vm, const char *name, Value **arguments)
     return browser_unsupported(name);
 }
 void filesystem_stage_destroy(VM *vm) { (void)vm; }
+
+/* Alpha.16 native-resource entry points remain unavailable in this profile.
+ * No resource is created, so owner release and deferred cleanup are no-ops. */
+Value *digest_hash_call(VM *vm, const char *name, Value **arguments)
+{
+    (void)name; (void)arguments;
+    vm->error = "VM trap: host capability unavailable in browser playground";
+    return NULL;
+}
+Value *digest_resource_call(VM *vm, const char *name, Value **arguments)
+{ return digest_call(vm, name, arguments); }
+void digest_owner_release(VMDigests *owner) { (void)owner; }
+Value *gzip_resource_call(VM *vm, const char *name, Value **arguments)
+{ return gzip_stream_call(vm, name, arguments); }
+void gzip_owner_release(VMGzipStreams *owner) { (void)owner; }
+Value *filesystem_stage_resource_call(VM *vm, const char *name, Value **arguments)
+{ return filesystem_stage_call(vm, name, arguments); }
+void filesystem_stage_owner_release(VMStageOwner *owner) { (void)owner; }
+void filesystem_stage_destroy_deferred(VM *vm) { (void)vm; }
+size_t filesystem_stage_pending_cleanup(void) { return 0; }
+void filesystem_stage_drain_cleanup(void) {}
+
+bool host_sleep_start(VM *vm, Value *duration, uint64_t *deadline, Value **result)
+{
+    (void)duration; (void)deadline;
+    *result = NULL;
+    vm->error = "VM trap: host capability unavailable in browser playground";
+    return false;
+}
+bool host_sleep_poll(uint64_t deadline, Value **result)
+{
+    (void)deadline;
+    *result = browser_unsupported("host_sleep");
+    return true;
+}
+void host_sleep_wait(uint64_t deadline) { (void)deadline; }

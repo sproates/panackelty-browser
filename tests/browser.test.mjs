@@ -210,3 +210,10 @@ test('owned methods keep distinct receivers and reject the temporary arrow synta
   await run(page,'main(): Void { print("abc"->len()) }');
   await expect(page.locator('#output')).toContainText('arrow receiver calls are not supported; use dot syntax');
 });
+
+test('alpha.16 retained closures and State run in the real worker',async({page})=>{
+  await page.goto('/playground/');
+  await run(page,'import stdlib/state as state\nmain(): Void { count = state.create[Nat](0); next = () => state.update(count, (n: Nat) => n + 1); print(next.call()); print(next.call()); print(state.read(count)) }');
+  await expect(page.locator('#status')).toHaveText('Finished');
+  await expect(page.locator('#output')).toHaveText('1\n2\n2\n');
+});

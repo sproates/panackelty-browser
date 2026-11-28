@@ -4,6 +4,19 @@ Browser/WebAssembly playground for [Panackelty](https://github.com/sproates/pana
 
 This repository owns the browser-specific WASI build, host adapter, JavaScript runtime, playground UI and real-browser validation. Panackelty core remains the source of the language/compiler, VM implementation, standard library and bytecode contract.
 
+## Alpha.16 release preparation
+
+This branch prepares browser package `0.4.0`. Local preflight against the alpha.16
+release candidate passes 29 runtime/asset/release tests and 30 real-browser checks
+across Chromium, Firefox and WebKit. Nested stdlib modules, anonymous functions,
+retained closures and State are covered. Native-resource adapters retain explicit
+unsupported results; browser sandbox limits are unchanged.
+
+Publication is pending the verified alpha.16 runtime bundle. Before merging,
+replace the alpha.15 workflow/source/checksum pins and UI/reference version below
+with the exact released alpha.16 inputs, then run the hosted checks. The final
+website promotion follows the browser release.
+
 ## Core dependency
 
 CI pins an exact Panackelty core commit and materializes its versioned `browser-runtime-bundle`. The bundle contains matched VM build inputs, compiler seed and standard library with provenance hashes. This repository never follows core `main` implicitly.

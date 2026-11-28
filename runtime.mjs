@@ -52,6 +52,27 @@ export async function execute(module, args, files, {writable = null, outputLimit
   return {status, stdout, stderr};
 }
 
+export function stdlibDirectory(stdlib) {
+  const files = new Map();
+  for (const [name, text] of Object.entries(stdlib)) {
+    const parts = name.split('/');
+    if (parts.some(part => !part || part === '.' || part === '..')) throw new Error('Invalid stdlib path.');
+    let directory = files;
+    for (const part of parts.slice(0, -1)) {
+      if (!directory.has(part)) directory.set(part, new Map());
+      const entry = directory.get(part);
+      if (!(entry instanceof Map)) throw new Error('Conflicting stdlib paths.');
+      directory = entry;
+    }
+    const leaf = parts.at(-1);
+    if (directory.has(leaf)) throw new Error('Conflicting stdlib paths.');
+    directory.set(leaf, new File(encoder.encode(text), {readonly:true}));
+  }
+  const materialize = entries => new Directory(new Map([...entries].map(([name, entry]) =>
+    [name, entry instanceof Map ? materialize(entry) : entry])));
+  return materialize(files);
+}
+
 export async function compileAndRun(module, compiler, stdlib, source, phase = () => {}) {
   const input = sourceBytes(source);
   const started = performance.now();
@@ -60,7 +81,7 @@ export async function compileAndRun(module, compiler, stdlib, source, phase = ()
     ['compiler.bc', new File(compiler, {readonly:true})],
     ['main.panack', new File(input, {readonly:true})],
     ['main.bc', artifact],
-    ['stdlib', new Directory(new Map(Object.entries(stdlib).map(([name,text]) => [name,new File(encoder.encode(text),{readonly:true})])))]
+    ['stdlib', stdlibDirectory(stdlib)]
   ]);
   phase('Compiling…');
   const compiled = await execute(module, ['run','/compiler.bc','compile','/main.panack','-o','/main.bc'], files, {writable:artifact});
