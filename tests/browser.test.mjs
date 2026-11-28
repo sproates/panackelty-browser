@@ -30,7 +30,7 @@ test('footer resources use full-width rows on desktop and mobile', async({page})
       };
     });
     expect(layout.destinations).toEqual([
-      '../', 'https://github.com/sproates/panackelty/blob/eb2e5f91c07bb0f2c91fa49ee82a8d770147fb9d/docs/reference/SPEC.md',
+      '../', 'https://github.com/sproates/panackelty/blob/5e9fc13eccec0ed4c77db8ac0f961e07533cf3e4/docs/reference/SPEC.md',
       'https://github.com/sproates/panackelty-browser',
       expect.stringMatching(/^assets\/[a-f0-9]{64}\/provenance\.json$/),
       expect.stringMatching(/^assets\/[a-f0-9]{64}\/LICENSE$/),
@@ -209,4 +209,11 @@ test('owned methods keep distinct receivers and reject the temporary arrow synta
   await expect(page.locator('#output')).toHaveText('10\n11\n20\n21\n');
   await run(page,'main(): Void { print("abc"->len()) }');
   await expect(page.locator('#output')).toContainText('arrow receiver calls are not supported; use dot syntax');
+});
+
+test('alpha.16 retained closures and State run in the real worker',async({page})=>{
+  await page.goto('/playground/');
+  await run(page,'import stdlib/state as state\nmain(): Void { count = state.create[Nat](0); next = () => state.update(count, (n: Nat) => n + 1); print(next.call()); print(next.call()); print(state.read(count)) }');
+  await expect(page.locator('#status')).toHaveText('Finished');
+  await expect(page.locator('#output')).toHaveText('1\n2\n2\n');
 });

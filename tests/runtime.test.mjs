@@ -7,7 +7,7 @@ import path from 'node:path';
 import {spawnSync} from 'node:child_process';
 const version = fs.readFileSync(new URL('../build/playground/asset-version.txt', import.meta.url), 'utf8').trim();
 const assets = new URL(`../build/playground/assets/${version}/`, import.meta.url);
-const {compileAndRun,execute,sourceBytes,assertArtifactWriteBound,SOURCE_LIMIT,ARTIFACT_LIMIT} = await import(new URL('runtime.mjs', assets));
+const {compileAndRun,execute,stdlibDirectory,sourceBytes,assertArtifactWriteBound,SOURCE_LIMIT,ARTIFACT_LIMIT} = await import(new URL('runtime.mjs', assets));
 const {File,Directory} = await import(new URL('vendor/index.js', assets));
 import {Playground} from '../controller.mjs';
 import {examples, exampleGuides} from '../examples.mjs';
@@ -119,7 +119,7 @@ test('native public CLI and WASI compiler emit identical bytecode',async()=>{
     assert.equal(cli.status,0,cli.stderr);assert.equal(cli.stdout,'10\nλ🙂\n');
     const output=new File([]);
     const compiled=await execute(module,['run','/compiler.bc','compile','/main.panack','-o','/main.bc'],new Map([
-      ['stdlib',new Directory(new Map(Object.entries(stdlib).map(([name,text])=>[name,new File(new TextEncoder().encode(text),{readonly:true})])))],
+      ['stdlib',stdlibDirectory(stdlib)],
     ['compiler.bc',new File(compiler,{readonly:true})],['main.panack',new File(new TextEncoder().encode(source),{readonly:true})],['main.bc',output]
     ]),{writable:output});
     assert.equal(compiled.status,0,compiled.stderr);
@@ -145,7 +145,7 @@ test('namespace imports match native bytecode and run without source files in WA
     ['main.panack',new File(new TextEncoder().encode(source),{readonly:true})],
     ['math.panack',new File(new TextEncoder().encode(dependency),{readonly:true})],
     ['main.bc',artifact],
-    ['stdlib',new Directory(new Map(Object.entries(stdlib).map(([name,text])=>[name,new File(new TextEncoder().encode(text),{readonly:true})])))]
+    ['stdlib',stdlibDirectory(stdlib)]
   ]);
   const compiled=await execute(module,['run','/compiler.bc','compile','/main.panack','-o','/main.bc'],files,{writable:artifact});
   assert.equal(compiled.status,0,compiled.stderr);
@@ -233,8 +233,7 @@ test('owned dispatch fixtures retain imports, generics, effects and Server/Map b
     const files=new Map([
       ['compiler.bc',new File(compiler,{readonly:true})],['result.bc',artifact],
       ['fixtures',new Directory(new Map(names.map(n=>[n,directory(path.join(cases,n))])))],
-      ['stdlib',new Directory(new Map(Object.entries(stdlib).map(([n,s])=>
-        [n,new File(new TextEncoder().encode(s),{readonly:true})])))]
+      ['stdlib',stdlibDirectory(stdlib)]
     ]);
     const compiled=await execute(module,['run','/compiler.bc','compile',`/fixtures/${entry}`,
       '-o','/result.bc'],files,{writable:artifact});
@@ -293,4 +292,32 @@ main(): Void {
 }`);
   assert.equal(result.status,0,result.stderr);
   assert.equal(result.stdout,'digest_sha256_open\nunsupported\ngzip_open\nunsupported\n');
+});
+
+test('alpha.16 anonymous functions, retained captures and shared State execute',async()=>{
+  const source = 'import stdlib/state as state\nmain(): Void { count = state.create[Nat](0); next = () => state.update(count, (n: Nat) => n + 1); print(next.call()); print(next.call()); print(state.read(count)); greeting = "Hello, "; greet = (name: Str) => greeting + name; print(greet.call("Ian")) }';
+  const result=await run(source);
+  assert.equal(result.status,0,result.stderr);
+  assert.equal(result.stdout,'1\n2\n2\nHello, Ian\n');
+});
+
+test('nested stdlib imports resolve and native resources remain unsupported',async()=>{
+  const decode=await run('import stdlib/encoding/utf8 as utf8\nmain(): Void { match utf8.decode("hello".encode_utf8()) { Ok(text) => print(text), Error(_) => print("failed") } }');
+  assert.equal(decode.status,1);
+  assert.match(decode.stderr,/host capability unavailable/);
+  const clock=await run('import stdlib/time/async as time\nasync main(): Unit { result = await time.now(); () }');
+  assert.equal(clock.status,0,clock.stderr);
+  const sleep=await run('import stdlib/time/async as time\nasync main(): Unit { result = await time.sleep(time.milliseconds(1)); () }');
+  assert.equal(sleep.status,1);
+  assert.match(sleep.stderr,/host capability unavailable/);
+  const sha=await run('import stdlib/digest/sha256 as sha\nmain(): Void { print(sha.create()) }');
+  assert.equal(sha.status,0,sha.stderr);
+  assert.match(sha.stdout,/Unsupported|unsupported/);
+});
+
+ test('stdlib directory paths reject traversal and collisions',()=>{
+  for(const name of ['../outside.panack','/absolute.panack','x//y.panack','x/./y.panack'])
+    assert.throws(()=>stdlibDirectory({[name]:''}),/Invalid stdlib path/);
+  assert.throws(()=>stdlibDirectory({'x':'','x/y.panack':''}),/Conflicting stdlib paths/);
+  assert.throws(()=>stdlibDirectory({'x/y.panack':'','x':''}),/Conflicting stdlib paths/);
 });

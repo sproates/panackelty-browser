@@ -31,7 +31,7 @@ fs.copyFileSync(path.join(dep,'LICENSE-MIT'),path.join(vendor,'LICENSE-MIT'));
 fs.copyFileSync(path.join(core,'LICENSE'),path.join(out,'LICENSE'));
 fs.copyFileSync(path.join(core,'compiler-v9.bc'),path.join(out,'compiler.bc'));
 fs.writeFileSync(path.join(out,'compiler.bc.gz'),gzipSync(fs.readFileSync(path.join(out,'compiler.bc')),{level:9}));
-const stdlib=Object.fromEntries(fs.readdirSync(path.join(core,'stdlib')).filter(n=>n.endsWith('.panack')).sort().map(n=>[n,fs.readFileSync(path.join(core,'stdlib',n),'utf8')]));
+const stdlib=Object.fromEntries(fs.readdirSync(path.join(core,'stdlib'),{recursive:true}).filter(n=>n.endsWith('.panack')).sort().map(n=>[n,fs.readFileSync(path.join(core,'stdlib',n),'utf8')]));
 fs.writeFileSync(path.join(out,'stdlib.json'),JSON.stringify(stdlib));
 fs.writeFileSync(path.join(out,'package.json'),'{"type":"module"}\n');
 const hash=file=>createHash('sha256').update(fs.readFileSync(file)).digest('hex');
