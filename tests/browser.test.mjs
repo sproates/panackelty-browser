@@ -30,7 +30,7 @@ test('footer resources use full-width rows on desktop and mobile', async({page})
       };
     });
     expect(layout.destinations).toEqual([
-      '../', 'https://github.com/sproates/panackelty/blob/5e9fc13eccec0ed4c77db8ac0f961e07533cf3e4/docs/reference/SPEC.md',
+      '../', 'https://github.com/sproates/panackelty/blob/03e7a0208a8f8343dc55307b12aeb79ad582e1cc/docs/reference/SPEC.md',
       'https://github.com/sproates/panackelty-browser',
       expect.stringMatching(/^assets\/[a-f0-9]{64}\/provenance\.json$/),
       expect.stringMatching(/^assets\/[a-f0-9]{64}\/LICENSE$/),
@@ -216,4 +216,22 @@ test('alpha.16 retained closures and State run in the real worker',async({page})
   await run(page,'import stdlib/state as state\nmain(): Void { count = state.create[Nat](0); next = () => state.update(count, (n: Nat) => n + 1); print(next.call()); print(next.call()); print(state.read(count)) }');
   await expect(page.locator('#status')).toHaveText('Finished');
   await expect(page.locator('#output')).toHaveText('1\n2\n2\n');
+});
+
+test('alpha.17 propagation, defaults, records and interpolation run in the real worker',async({page})=>{
+  await page.goto('/playground/');
+  await run(page,`record Service { port: Nat }
+pure configured(arguments: [Str]): Result[Service,Str] {
+  text = arguments.first() ?? "8082"
+  port <- (if text == "wrong" { Error("Invalid port") } else { Ok(text.parse_nat()) })
+  Ok({ port })
+}
+main(): Void {
+  service <- configured([]) or problem { return print(problem) }
+  print("Port: \${service.port + 1}")
+  recovered <- configured(["wrong"]) or problem { Service(9000) }
+  print(recovered.port)
+}`);
+  await expect(page.locator('#status')).toHaveText('Finished');
+  await expect(page.locator('#output')).toHaveText('Port: 8083\n9000\n');
 });

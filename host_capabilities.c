@@ -2,6 +2,11 @@
 
 #include "vm.h"
 #include "host_types.h"
+#include "typed_native.h"
+#include "digest.h"
+#include "gzip_stream.h"
+#include "filesystem_stage.h"
+
 
 #include <errno.h>
 #include <string.h>
@@ -140,3 +145,32 @@ bool host_sleep_poll(uint64_t deadline, Value **result)
     return true;
 }
 void host_sleep_wait(uint64_t deadline) { (void)deadline; }
+
+/* Alpha.17 checked resources cannot acquire native handles in this profile. */
+VMSchemaHandle *digest_value_contract(const Value *value)
+{ (void)value; return NULL; }
+VMSchemaHandle *gzip_value_contract(const Value *value)
+{ (void)value; return NULL; }
+VMSchemaHandle *filesystem_stage_value_contract(const Value *value)
+{ (void)value; return NULL; }
+Value *digest_resource_checked(VM *vm, const char *name, Value **arguments, VMSchemaHandle *result)
+{ (void)result; return digest_call(vm, name, arguments); }
+Value *gzip_resource_checked(VM *vm, const char *name, Value **arguments, VMSchemaHandle *result)
+{ (void)result; return gzip_stream_call(vm, name, arguments); }
+Value *filesystem_stage_resource_checked(VM *vm, const char *name, Value **arguments)
+{ return filesystem_stage_call(vm, name, arguments); }
+void digest_invalidate(VM *vm, const Value *value) { (void)vm; (void)value; }
+void gzip_invalidate(VM *vm, const Value *value) { (void)vm; (void)value; }
+void filesystem_stage_discard_created(VM *vm, Value *value) { (void)vm; (void)value; }
+void host_temporary_discard(const char *operation, const Value *result)
+{ (void)operation; (void)result; }
+VMSchemaStatus filesystem_stage_result(VM *vm, VMSchemaHandle *type, const Value *raw, Value **out)
+{
+    (void)vm;
+    if (!out) return SCHEMA_INVALID;
+    *out = NULL;
+    if (!typed_host_resource_result_type(type, SCHEMA_DIRECTORY_STAGE) ||
+        !raw || value_schema(raw) || raw->kind != V_VARIANT ||
+        raw->as.named.count != 1 || !strcmp(raw->as.named.name, "Ok")) return SCHEMA_INVALID;
+    return typed_host_result(type, raw, out);
+}
