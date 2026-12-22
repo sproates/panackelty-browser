@@ -75,25 +75,19 @@ test('compiler output filesystem has a hard artifact byte bound',async()=>{
   assert.throws(()=>assertArtifactWriteBound(0n,ARTIFACT_LIMIT+1),/Compiled artifact exceeds 1 MiB/);
   assert.throws(()=>assertArtifactWriteBound(BigInt(ARTIFACT_LIMIT),1),/Compiled artifact exceeds 1 MiB/);
 });
-test('fixed VM corpus retains 131 exact results and 14 declared host rejections',async()=>{
+test('fixed VM corpus matches all 145 native results',async()=>{
   const dir=path.join(root,'tests/fixtures/vm_contracts');
   const manifest=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json')));
-  let exact=0,hosts=0;
+  let exact=0;
   for(const entry of manifest){
     const bytes=Buffer.from(fs.readFileSync(path.join(dir,entry.name+'.hex'),'utf8').replace(/\s/g,''),'hex');
     const r=await execute(module,[entry.mode,'/fixture.bc'],new Map([['fixture.bc',new File(bytes,{readonly:true})]]));
     assert.equal(r.status,entry.status,entry.name);
     assert.equal(r.stdout,fs.readFileSync(path.join(dir,entry.name+'.stdout'),'utf8'),entry.name);
     const expected=fs.readFileSync(path.join(dir,entry.name+'.stderr'),'utf8');
-    const declared=/^(BytecodeContractTests-forged_runtime_safety_failures_trap_in_the_oracle|NativeExecutionTests-native_vm_traps_on_forged_dynamic_failures)-[1-7]$/.test(entry.name);
-    if(declared){
-      assert.equal(r.status,1,entry.name);
-      assert.match(r.stderr,/^error: VM trap: (host capability unavailable in browser playground|filesystem requires Path)\n$/,entry.name);
-      hosts++;
-    }
-    else{assert.equal(r.stderr,expected,entry.name);exact++;}
+    assert.equal(r.stderr,expected,entry.name);exact++;
   }
-  assert.equal(exact,131);assert.equal(hosts,14);
+  assert.equal(exact,145);
 });
 test('wrong bytecode version is rejected',async()=>{
   const bytes=Buffer.from(compiler);bytes[9]=8;

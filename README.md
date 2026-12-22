@@ -8,15 +8,17 @@ This repository owns the browser-specific WASI build, host adapter, JavaScript r
 
 CI pins an exact Panackelty core commit and materializes its versioned `browser-runtime-bundle`. The bundle contains matched VM build inputs, compiler seed and standard library with provenance hashes. This repository never follows core `main` implicitly.
 
-The alpha.16 browser build pins core
-`5e9fc13eccec0ed4c77db8ac0f961e07533cf3e4`. Compiler, VM and library inputs
+The alpha.17 browser build pins core
+`03e7a0208a8f8343dc55307b12aeb79ad582e1cc`. Compiler, VM and library inputs
 must move together. Guarded types use an explicit candidate binding (`where value => ...`). Runtime
 validation and structured failures are exercised alongside the existing examples.
-CI downloads the published alpha.16 runtime bundle and verifies its pinned SHA-256;
+CI downloads the published alpha.17 runtime bundle and verifies its pinned SHA-256;
 the matching core checkout supplies only the native comparison tool and fixtures.
 
-Browser artifact `0.4.2` uses the alpha.16 compiler and standard library.
+Browser artifact `0.5.0` uses the alpha.17 compiler and standard library.
 The website promotes this artifact through a separate dependency update.
+Alpha.17 uses bytecode v10 and adds propagation, Option defaults, contextual
+records and expression interpolation, checked in each supported browser engine.
 Alpha.16 adds anonymous functions, retained closures and State; these are tested
 in the real browser worker. The example picker includes anonymous callbacks,
 retained delivery-price closures and a shared State counter, each with expected output
@@ -77,8 +79,7 @@ No website deployment occurs from this repository.
 ## Validation ownership
 
 This repository owns the complete suite migrated from core: the runtime tests
-(including all 145 VM corpus cases: 131 exact results and 14 explicit host
-rejections), the asset identity test, release safety tests, and ten browser
+(including exact results for all 145 VM corpus cases), the asset identity test, release safety tests, and eleven browser
 scenarios in each of Chromium, Firefox and WebKit. These cover every example,
 native CLI output and bytecode equivalence, bounds, cancellation, timeout,
 diagnostics, host restrictions, layout, navigation and real HTTP cache upgrades.
