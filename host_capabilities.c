@@ -6,6 +6,17 @@
 #include "digest.h"
 #include "gzip_stream.h"
 #include "filesystem_stage.h"
+#include "failure_report.h"
+
+/* The browser has no native private reporting channel. Refuse it before the VM
+ * opens an artifact; ordinary browser execution retains its existing errors. */
+int vm_failure_report_descriptor(const char *text) { (void)text; return -1; }
+bool vm_failure_report_identity(const unsigned char *bytes, size_t length,
+                               unsigned char identity[32])
+{ (void)bytes; (void)length; (void)identity; return false; }
+bool vm_failure_report_write(int fd, const unsigned char identity[32],
+                            const VMFailure *failure)
+{ (void)fd; (void)identity; (void)failure; return false; }
 
 
 #include <errno.h>
