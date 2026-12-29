@@ -24,6 +24,18 @@ test('compressed compiler fits the preview response limit and preserves released
 const stdlib=JSON.parse(fs.readFileSync(new URL('stdlib.json', assets)));
 const run=source=>compileAndRun(module,compiler,stdlib,source);
 
+test('private native failure reporting is refused before browser execution',async()=>{
+  for (const descriptor of ['0','1','2','3','99','invalid']) {
+    const result=await execute(module,['--failure-report',descriptor,'run','/missing.bc'],new Map());
+    assert.equal(result.status,2,descriptor);
+    assert.equal(result.stdout,'');
+    assert.equal(result.stderr,'error: invalid private failure channel\n');
+  }
+  const normal=await run('main(): Void { print("ordinary execution") }');
+  assert.equal(normal.status,0,normal.stderr);
+  assert.equal(normal.stdout,'ordinary execution\n');
+});
+
 test('every website example matches expected output through browser and native public CLI',async t=>{
   const work=fs.mkdtempSync(path.join(os.tmpdir(),'panack-browser-examples-'));
   t.after(()=>fs.rmSync(work,{recursive:true,force:true}));

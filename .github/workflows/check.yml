@@ -20,15 +20,15 @@ jobs:
       - uses: actions/checkout@v6
         with:
           repository: sproates/panackelty
-          ref: 03e7a0208a8f8343dc55307b12aeb79ad582e1cc
+          ref: 4ed17f6ef7d281099b6717c892cde40a910e3c3a
           path: core
           persist-credentials: false
-      - name: Fetch verified alpha.17 browser-runtime bundle
+      - name: Materialise pinned alpha.20 candidate bundle
         run: |
-          curl --fail --location --retry 3 https://github.com/sproates/panackelty/releases/download/v0.1.0-alpha.17/panackelty-browser-runtime-0.1.0-alpha.17.tar.gz -o "$RUNNER_TEMP/browser-runtime.tar.gz"
-          echo "01967b4dd890ff9f15a35063c05aa03a67da6d2c3610bc590c7e398694ade970  $RUNNER_TEMP/browser-runtime.tar.gz" | sha256sum --check
-          tar -xzf "$RUNNER_TEMP/browser-runtime.tar.gz" -C "$RUNNER_TEMP"
-          mv "$RUNNER_TEMP/browser-runtime" core-runtime
+          test "$(git -C core rev-parse HEAD)" = 4ed17f6ef7d281099b6717c892cde40a910e3c3a
+          test "$(cat core/VERSION)" = 0.1.0-alpha.20
+          sh core/tests/browser_runtime_bundle.sh
+          mv core/build/browser-runtime core-runtime
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
@@ -84,7 +84,7 @@ jobs:
 
   publish:
     needs: browser
-    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+    if: false # Alpha.20 candidate acceptance only; publication requires a separate approved change.
     runs-on: ubuntu-24.04
     permissions:
       contents: write

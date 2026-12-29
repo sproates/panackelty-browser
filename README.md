@@ -6,17 +6,22 @@ This repository owns the browser-specific WASI build, host adapter, JavaScript r
 
 ## Core dependency
 
-CI pins an exact Panackelty core commit and materializes its versioned `browser-runtime-bundle`. The bundle contains matched VM build inputs, compiler seed and standard library with provenance hashes. This repository never follows core `main` implicitly.
+The alpha.20 candidate pins core commit
+`4ed17f6ef7d281099b6717c892cde40a910e3c3a`. CI materialises the runtime bundle
+from that exact checkout and keeps compiler, VM and library inputs together.
+It does not follow core `main` or fetch an unpublished release URL. The matching
+core checkout supplies only the native comparison tool and test fixtures.
 
-The alpha.17 browser build pins core
-`03e7a0208a8f8343dc55307b12aeb79ad582e1cc`. Compiler, VM and library inputs
-must move together. Guarded types use an explicit candidate binding (`where value => ...`). Runtime
-validation and structured failures are exercised alongside the existing examples.
-CI downloads the published alpha.17 runtime bundle and verifies its pinned SHA-256;
-the matching core checkout supplies only the native comparison tool and fixtures.
+Browser candidate `0.6.0` uses the alpha.20 compiler and standard library.
+Published browser artifact `0.5.0` and the website still use alpha.17. Publication
+is disabled in the candidate workflow, including on `main`; enabling delivery
+requires a separately approved change after core release verification.
 
-Browser artifact `0.5.0` uses the alpha.17 compiler and standard library.
-The website promotes this artifact through a separate dependency update.
+The browser explicitly refuses the native private failure-report channel.
+Ordinary execution and existing compiler/runtime errors remain available; this
+adapter does not enable native `--source-errors` reporting in the playground.
+See [alpha.20 compatibility evidence](ALPHA20_COMPATIBILITY.md).
+
 Alpha.17 uses bytecode v10 and adds propagation, Option defaults, contextual
 records and expression interpolation, checked in each supported browser engine.
 Alpha.16 adds anonymous functions, retained closures and State; these are tested
@@ -45,12 +50,13 @@ Generated assets are content-addressed and are not committed.
 
 ## Website artifact publication
 
-After a successful `main` build, runtime tests and Chromium/Firefox/WebKit
-tests, Check packages the exact tested `build/playground` tree and publishes
-`playground.tar.gz` plus `SHA256SUMS` under the browser package version tag
-(initially `v0.1.0`). Pull requests exercise packaging but never publish releases.
+Check packages the exact tested `build/playground` tree into `playground.tar.gz`
+and `SHA256SUMS`. The alpha.20 candidate workflow does not publish them.
+A separately approved change must re-enable publication after core release
+verification. On that approved publishing revision, a successful `main` run
+publishes the immutable browser package version tag. Pull requests never publish.
 The release job has write access; browser builds and tests have read access only.
-If a main-branch publication run is missing or needs recovery, dispatch Check on
+On an approved publishing revision, if delivery needs recovery, dispatch Check on
 `main` explicitly. This executes the same build, runtime, browser and packaging
 checks before the existing immutable publisher; dispatching another branch does
 not publish.
