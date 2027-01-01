@@ -429,3 +429,42 @@ test('PW2 exact module pair compiles identically and runs source-free in WASI',a
   } finally {fs.rmSync(work,{recursive:true,force:true});}
   }
 });
+
+test('PW3 exact module pair compiles identically and runs source-free in WASI',async()=>{
+  const {nestedModule,nestedMain}=await import('./public_nested.mjs');
+  for(const failure of [false,true]) {
+  const source=failure ? nestedModule.replace('await workers.send(context.output, value * value)','if value == 3 {return Error("expected nested failure")}\n        await workers.send(context.output, value * value)') : nestedModule;
+  const output=new File([]);
+  const compiled=await execute(module,['run','/compiler.bc','compile','/main.panack','-o','/main.bc'],new Map([
+    ['stdlib',stdlibDirectory(stdlib)],['compiler.bc',new File(compiler,{readonly:true})],
+    ['main.panack',new File(new TextEncoder().encode(nestedMain),{readonly:true})],
+    ['pipeline.panack',new File(new TextEncoder().encode(source),{readonly:true})],['main.bc',output]
+  ]),{writable:output});
+  assert.equal(compiled.status,0,compiled.stderr);
+  const bytes=Buffer.from(output.data);assert.equal(bytes.readUInt16BE(9),11);
+  const saved=new Map([['main.bc',new File(bytes,{readonly:true})]]);
+  const checked=await execute(module,['check','/main.bc'],saved);assert.equal(checked.status,0,checked.stderr);
+  const result=await execute(module,['run','/main.bc'],saved);
+  assert.equal(result.status,failure ? 1 : 0,result.stderr);assert.equal(result.stdout,failure ? '' : '6 results; total 91\n');
+  if(failure) assert.equal(result.stderr,'The scope body failed. Its typed error is available in Body.\n');
+  const work=fs.mkdtempSync(path.join(os.tmpdir(),'panack-channels-wasi-'));
+  try {
+    fs.writeFileSync(path.join(work,'main.panack'),nestedMain);fs.writeFileSync(path.join(work,'pipeline.panack'),source);
+    const native=spawnSync('./panack-vm',['run','bootstrap/compiler-v10.bc','compile',path.join(work,'main.panack'),'-o',path.join(work,'main.bc')],{cwd:root,encoding:'utf8',env:{...process.env,PANACKELTY_STDLIB_PATH:path.join(root,'src/stdlib')}});
+    assert.equal(native.status,0,native.stderr);assert.deepEqual(fs.readFileSync(path.join(work,'main.bc')),bytes);
+  } finally {fs.rmSync(work,{recursive:true,force:true});}
+  }
+});
+
+test('PW3 nested scopes preserve limits, replies and ancestor messages in WASI',async()=>{
+ const {nestedStream,nestedEmpty,nestedCapacity,nestedReplies,nestedCancellation,nestedRecovery}=await import('./public_nested.mjs');
+ for(const [source,expected] of [[nestedStream,'64 results; total 89440\n'],[nestedEmpty,'0 results; total 0\n'],[nestedCapacity,'42\n'],[nestedReplies,'42\n'],[nestedCancellation,'42\n'],[nestedRecovery,'42\n']]) {
+  const result=await run(source);assert.equal(result.status,0,result.stderr);assert.equal(result.stdout,expected);
+  const work=fs.mkdtempSync(path.join(os.tmpdir(),'panack-nested-oracle-'));
+  try {
+   const file=path.join(work,'main.panack');fs.writeFileSync(file,source);
+   const native=spawnSync('./panack-vm',['run','bootstrap/compiler-v10.bc','run',file],{cwd:root,encoding:'utf8',env:{...process.env,PANACKELTY_STDLIB_PATH:path.join(root,'src/stdlib')}});
+   assert.equal(native.status,0,native.stderr);assert.equal(native.stdout,expected);
+  } finally {fs.rmSync(work,{recursive:true,force:true});}
+ }
+});

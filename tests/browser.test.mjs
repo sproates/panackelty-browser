@@ -264,3 +264,18 @@ test('PW2 streaming channels drain, fail and stop in the real browser',async({pa
   await expect(page.locator('#output')).toContainText('Stopped.');
   await run(page,poolSaturated);await expect(page.locator('#output')).toHaveText('64 results; total 89440\n');
 });
+
+test('PW3 nested scopes preserve capacity, replies and cancellation in real browsers',async({page})=>{
+ const {nestedStream,nestedCapacity,nestedReplies,nestedCancellation,nestedFailure,nestedBlocked,nestedRecovery}=await import('./public_nested.mjs');
+ await page.goto('/playground/');
+ for(const [source,expected] of [[nestedStream,'64 results; total 89440\n'],[nestedCapacity,'42\n'],[nestedReplies,'42\n'],[nestedCancellation,'42\n'],[nestedRecovery,'42\n']]) {
+  await run(page,source);await expect(page.locator('#output')).toHaveText(expected);
+ }
+ await run(page,nestedFailure);await expect(page.locator('#output')).toContainText('The scope body failed.');
+ await page.locator('#source').fill(nestedBlocked);
+ await page.getByRole('button',{name:'Run program',exact:true}).click();
+ await expect(page.locator('#status')).toHaveText('Running…');
+ await page.getByRole('button',{name:'Stop',exact:true}).click();
+ await expect(page.locator('#output')).toContainText('Stopped.');
+ await run(page,nestedStream);await expect(page.locator('#output')).toHaveText('64 results; total 89440\n');
+});
