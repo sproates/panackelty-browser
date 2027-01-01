@@ -249,3 +249,18 @@ test('public workers recover, cancel and stop in the real browser worker',async(
   await expect(page.locator('#output')).toContainText('Stopped.');
   await run(page,workerSource);await expect(page.locator('#output')).toHaveText('42\n');
 });
+
+test('PW2 streaming channels drain, fail and stop in the real browser',async({page})=>{
+  const {poolSaturated,poolEmpty,poolFailure,poolBlocked,channelCancellation}=await import('./public_channels.mjs');
+  await page.goto('/playground/');
+  for(const [source,expected] of [[poolSaturated,'64 results; total 89440\n'],[poolEmpty,'0 results; total 0\n'],[channelCancellation,'42\n']]) {
+    await run(page,source);await expect(page.locator('#output')).toHaveText(expected);
+  }
+  await run(page,poolFailure);await expect(page.locator('#output')).toContainText('expected transform failure');
+  await page.locator('#source').fill(poolBlocked);
+  await page.getByRole('button',{name:'Run program',exact:true}).click();
+  await expect(page.locator('#status')).toHaveText('Running…');
+  await page.getByRole('button',{name:'Stop',exact:true}).click();
+  await expect(page.locator('#output')).toContainText('Stopped.');
+  await run(page,poolSaturated);await expect(page.locator('#output')).toHaveText('64 results; total 89440\n');
+});
