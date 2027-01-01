@@ -13,7 +13,8 @@ const clang=path.join(sdk,'bin/clang');
 const version=spawnSync(clang,['--version'],{encoding:'utf8'});
 if(version.status!==0||!version.stdout.includes('23.1.0-wasi-sdk')) throw new Error('Expected WASI SDK 34.0 / Clang 23.1.0-wasi-sdk.');
 const manifest=fs.readFileSync(path.join(core,'MANIFEST'),'utf8');
-if(!/^format=1$/m.test(manifest)||!/^bytecode_version=10$/m.test(manifest)) throw new Error('Unsupported Panackelty browser-runtime bundle.');
+if(!/^format=1$/m.test(manifest)||!/^bytecode_version=10$/m.test(manifest)||
+   !/^supported_bytecode_versions=10,11$/m.test(manifest)) throw new Error('Unsupported Panackelty browser-runtime bundle: expected the matched v10/v11 runtime and v10 compiler seed.');
 const out=path.join(root,'build/playground');
 fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});
 const vm=path.join(core,'vm');

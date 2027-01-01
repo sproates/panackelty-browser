@@ -327,3 +327,60 @@ test('nested stdlib imports resolve and native resources remain unsupported',asy
   assert.throws(()=>stdlibDirectory({'x':'','x/y.panack':''}),/Conflicting stdlib paths/);
   assert.throws(()=>stdlibDirectory({'x/y.panack':'','x':''}),/Conflicting stdlib paths/);
 });
+
+// The exact core example runs with the bundled compiler and VM, without a
+// native scope owner or an HTTP/crawler adapter supplying its execution.
+test('public scoped workers execute, recover and cancel in WASI',async()=>{
+  const {workerSource,workerRecovery,workerCancellation,workerUnsupported}=await import('./public_workers.mjs');
+  for(const source of [workerSource,workerRecovery,workerCancellation]) {
+    const result=await run(source);
+    assert.equal(result.status,0,JSON.stringify(result));assert.equal(result.stdout,'42\n');
+  }
+  const refused=await run(workerUnsupported);
+  assert.equal(refused.status,1);assert.equal(refused.stdout,'');
+  assert.match(refused.stderr,/runtime fault/);assert.doesNotMatch(refused.stderr,/forbidden/);
+});
+
+test('public worker saved v11 artifact agrees with the native compiler and rejects downgrade',async()=>{
+  const {workerSource}=await import('./public_workers.mjs');
+  const output=new File([]);
+  const compiled=await execute(module,['run','/compiler.bc','compile','/main.panack','-o','/main.bc'],new Map([
+    ['stdlib',stdlibDirectory(stdlib)],['compiler.bc',new File(compiler,{readonly:true})],
+    ['main.panack',new File(new TextEncoder().encode(workerSource),{readonly:true})],['main.bc',output]
+  ]),{writable:output});
+  assert.equal(compiled.status,0,compiled.stderr);
+  const bytes=Buffer.from(output.data);assert.equal(bytes.readUInt16BE(9),11);
+  const saved=new Map([['main.bc',new File(bytes,{readonly:true})]]);
+  const checked=await execute(module,['check','/main.bc'],saved);assert.equal(checked.status,0,JSON.stringify(checked));
+  const result=await execute(module,['run','/main.bc'],saved);
+  assert.equal(result.status,0,result.stderr);assert.equal(result.stdout,'42\n');
+  const work=fs.mkdtempSync(path.join(os.tmpdir(),'panack-worker-wasi-'));
+  try {
+    fs.writeFileSync(path.join(work,'main.panack'),workerSource);
+    const native=spawnSync('./bin/panack',['compile',path.join(work,'main.panack'),'-o',path.join(work,'main.bc')],{cwd:root,encoding:'utf8'});
+    assert.equal(native.status,0,native.stderr);assert.deepEqual(fs.readFileSync(path.join(work,'main.bc')),bytes);
+  } finally {fs.rmSync(work,{recursive:true,force:true});}
+  const downgraded=Buffer.from(bytes);downgraded.writeUInt16BE(10,9);
+  const refused=await execute(module,['check','/bad.bc'],new Map([['bad.bc',new File(downgraded,{readonly:true})]]));
+  assert.equal(refused.status,1);assert.match(refused.stderr,/scoped capabilities require bytecode v11/);
+});
+
+test('WASI console completion preserves streams, newlines and the message bound',async()=>{
+  const result=await run(`import stdlib/console/async as console
+   async main():Unit {
+    first=await console.write("a")
+    second=await console.write_line("b")
+    third=await console.write_error_line("c")
+    ()
+   }`);
+  assert.equal(result.status,0,result.stderr);assert.equal(result.stdout,'ab\n');assert.equal(result.stderr,'c\n');
+  const refused=await run(`import stdlib/console/async as console
+   import stdlib/host/async as host
+   async main():Unit {
+    match await console.write_line("${'x'.repeat(16385)}") {
+     Error(problem)=>{written=await console.write_line("refused"); ()},
+     Ok(done)=>await host.exit(1)
+    }
+   }`);
+  assert.equal(refused.status,0,refused.stderr);assert.equal(refused.stdout,'refused\n');
+});
