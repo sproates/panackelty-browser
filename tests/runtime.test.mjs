@@ -341,6 +341,17 @@ test('public scoped workers execute, recover and cancel in WASI',async()=>{
   assert.match(refused.stderr,/runtime fault/);assert.doesNotMatch(refused.stderr,/forbidden/);
 });
 
+test('public worker capability escapes are rejected by the bundled compiler',async()=>{
+  for(const [type,value] of [['w.Scope','scope'],['[w.Scope]','[scope]']]) {
+    const result=await run(`import stdlib/workers as w
+      async body(scope:w.Scope):Result[${type},Str] {Ok(${value})}
+      async main():Unit {result=await w.scope(@body); ()}`);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/worker results cannot contain capabilities, callables or State/);
+    assert.equal(result.stdout,'');
+  }
+});
+
 test('public worker saved v11 artifact agrees with the native compiler and rejects downgrade',async()=>{
   const {workerSource}=await import('./public_workers.mjs');
   const output=new File([]);

@@ -1,7 +1,7 @@
 # PW1 browser acceptance
 
-Candidate core: `db935bfb518b3144befd9526c5317a979ded3810`.
-Compiler seed: `daa67fc4540e6e729c0e9ff5451fcd4e5a4cdc6e39bfda8b2720f9a81d8c4c07`.
+Candidate core: `14ae8db65800eb702c2707184f96b1d848f12a39`.
+Compiler seed: `49b3ba1e084cefa6889987f679ff7024bccac552293581b71f439007d924bca0`.
 This is an unpublished development pair. Core owns the scoped VM, seed, console
 adapter and source bundle; this repository owns the WASI build and browser tests.
 
@@ -17,12 +17,16 @@ version downgrade refusal and denial of host I/O inside workers. The outer async
 console API now writes to captured standard streams with the existing 16 KiB
 message limit; the browser's aggregate output cap remains enforced.
 
-Local runtime/asset/publication contracts pass: 33 tests, including all 145 VM
-fixtures and existing example/native comparisons. The public-worker real-engine
-case passes in Chromium, Firefox and WebKit. The broader 36-case browser replay
-uses the same candidate; four initial failures were traced to the local preview
-server returning HTTP 503 for JavaScript, and all four passed when rechecked using the repository's
-standard browser-test server. Final hosted evidence is linked from the PR.
+The final candidate includes the core compiler correction that rejects concrete
+capability-containing scope/spawn results after inference. The WASI suite adds
+public Scope and array-of-Scope escape diagnostics. Core owns the broader direct,
+indirect, lifecycle and allocation matrix; the browser retains the existing source,
+saved, recovery, cancellation, console and real-engine checks.
+
+The required hosted browser job validates the matched pair with deterministic
+builds, all runtime/asset contracts and Chromium/Firefox/WebKit. Its exact-head
+result is linked from the delivery PR. The previous pair's passing run is retained
+as history in browser #23, not substituted for this changed compiler seed.
 
 The build remains deterministic and publication remains disabled in CI, including
 on main. No website pin, published browser artifact or stable toolchain is changed.
