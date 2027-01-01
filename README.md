@@ -90,7 +90,7 @@ No website deployment occurs from this repository.
 ## Validation ownership
 
 This repository owns the complete suite migrated from core: the runtime tests
-(including exact results for all 145 VM corpus cases), the asset identity test, release safety tests, and eleven browser
+(including exact results for all 145 VM corpus cases), the asset identity test, release safety tests, and thirteen browser
 scenarios in each of Chromium, Firefox and WebKit. These cover every example,
 native CLI output and bytecode equivalence, bounds, cancellation, timeout,
 diagnostics, host restrictions, layout, navigation and real HTTP cache upgrades.
@@ -179,7 +179,7 @@ arrows, removed globals and missing-method fallback. The original Fruit result
 is exactly `10`, `11`, `20`, `21`, also asserted in all three real engines.
 Native CLI oracle calls use the maintained `bin/panack` entry point.
 
-The full runtime/assets/publication suite has 23 tests. The 145 fixed VM cases
+The runtime/assets/publication suite covers the complete browser contract. The 145 fixed VM cases
 retain their 131 exact results and 14 explicit browser host rejections. No timeout,
 source/output/artifact limit or expected safety outcome is relaxed.
 
