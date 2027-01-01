@@ -20,12 +20,12 @@ jobs:
       - uses: actions/checkout@v6
         with:
           repository: sproates/panackelty
-          ref: db935bfb518b3144befd9526c5317a979ded3810
+          ref: 14ae8db65800eb702c2707184f96b1d848f12a39
           path: core
           persist-credentials: false
       - name: Materialise pinned PW1 candidate bundle
         run: |
-          test "$(git -C core rev-parse HEAD)" = db935bfb518b3144befd9526c5317a979ded3810
+          test "$(git -C core rev-parse HEAD)" = 14ae8db65800eb702c2707184f96b1d848f12a39
           test "$(cat core/VERSION)" = 0.1.0-alpha.20
           sh core/tests/browser_runtime_bundle.sh
           mv core/build/browser-runtime core-runtime

@@ -7,7 +7,7 @@ This repository owns the browser-specific WASI build, host adapter, JavaScript r
 ## Core dependency
 
 This unpublished PW1 candidate pins core commit
-`db935bfb518b3144befd9526c5317a979ded3810`. CI materialises the compiler, VM and
+`14ae8db65800eb702c2707184f96b1d848f12a39`. CI materialises the compiler, VM and
 standard library together from that exact checkout. It does not follow core main
 or fetch a development release URL.
 
