@@ -6,21 +6,25 @@ This repository owns the browser-specific WASI build, host adapter, JavaScript r
 
 ## Core dependency
 
-The alpha.20 candidate pins core commit
-`4ed17f6ef7d281099b6717c892cde40a910e3c3a`. CI materialises the runtime bundle
-from that exact checkout and keeps compiler, VM and library inputs together.
-It does not follow core `main` or fetch an unpublished release URL. The matching
-core checkout supplies only the native comparison tool and test fixtures.
+This unpublished PW1 candidate pins core commit
+`db935bfb518b3144befd9526c5317a979ded3810`. CI materialises the compiler, VM and
+standard library together from that exact checkout. It does not follow core main
+or fetch a development release URL.
 
-Browser candidate `0.6.0` uses the alpha.20 compiler and standard library.
-Published browser artifact `0.5.0` and the website still use alpha.17. Publication
-is disabled in the candidate workflow, including on `main`; enabling delivery
-requires a separately approved change after core release verification.
+Public scoped workers execute in the browser's existing Web Worker. They are
+cooperative tasks in one VM, not extra JavaScript workers or multicore tasks.
+Source/saved v11 execution, typed recovery, cancellation and stop/restart are
+covered in Chromium, Firefox and WebKit. See [PW1 compatibility evidence](PW1_COMPATIBILITY.md).
+Nested scopes, channels and worker host I/O remain outside this first slice.
 
-The browser explicitly refuses the native private failure-report channel.
-Ordinary execution and existing compiler/runtime errors remain available; this
-adapter does not enable native `--source-errors` reporting in the playground.
-See [alpha.20 compatibility evidence](ALPHA20_COMPATIBILITY.md).
+The compiler seed remains encoded as v10 and emits v11 for scoped programs.
+The runtime bundle explicitly declares support for both formats. Console output
+after a scope completes uses bounded captured standard streams. Unsupported host
+services and native private runtime-report descriptors remain refused.
+
+This branch does not publish browser assets or change the website. The retained
+package version does not designate a new release. The earlier
+[alpha.20 compatibility record](ALPHA20_COMPATIBILITY.md) remains historical evidence.
 
 Alpha.17 uses bytecode v10 and adds propagation, Option defaults, contextual
 records and expression interpolation, checked in each supported browser engine.
@@ -51,7 +55,7 @@ Generated assets are content-addressed and are not committed.
 ## Website artifact publication
 
 Check packages the exact tested `build/playground` tree into `playground.tar.gz`
-and `SHA256SUMS`. The alpha.20 candidate workflow does not publish them.
+and `SHA256SUMS`. The PW1 candidate workflow does not publish them.
 A separately approved change must re-enable publication after core release
 verification. On that approved publishing revision, a successful `main` run
 publishes the immutable browser package version tag. Pull requests never publish.

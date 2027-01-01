@@ -235,3 +235,17 @@ main(): Void {
   await expect(page.locator('#status')).toHaveText('Finished');
   await expect(page.locator('#output')).toHaveText('Port: 8083\n9000\n');
 });
+
+test('public workers recover, cancel and stop in the real browser worker',async({page})=>{
+  const {workerSource,workerRecovery,workerCancellation,workerLoop}=await import('./public_workers.mjs');
+  await page.goto('/playground/');
+  for(const source of [workerSource,workerRecovery,workerCancellation]) {
+    await run(page,source);await expect(page.locator('#output')).toHaveText('42\n');
+  }
+  await page.locator('#source').fill(workerLoop);
+  await page.getByRole('button',{name:'Run program',exact:true}).click();
+  await expect(page.locator('#status')).toHaveText('Running…');
+  await page.getByRole('button',{name:'Stop',exact:true}).click();
+  await expect(page.locator('#output')).toContainText('Stopped.');
+  await run(page,workerSource);await expect(page.locator('#output')).toHaveText('42\n');
+});

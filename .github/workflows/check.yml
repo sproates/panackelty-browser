@@ -20,12 +20,12 @@ jobs:
       - uses: actions/checkout@v6
         with:
           repository: sproates/panackelty
-          ref: 4ed17f6ef7d281099b6717c892cde40a910e3c3a
+          ref: db935bfb518b3144befd9526c5317a979ded3810
           path: core
           persist-credentials: false
-      - name: Materialise pinned alpha.20 candidate bundle
+      - name: Materialise pinned PW1 candidate bundle
         run: |
-          test "$(git -C core rev-parse HEAD)" = 4ed17f6ef7d281099b6717c892cde40a910e3c3a
+          test "$(git -C core rev-parse HEAD)" = db935bfb518b3144befd9526c5317a979ded3810
           test "$(cat core/VERSION)" = 0.1.0-alpha.20
           sh core/tests/browser_runtime_bundle.sh
           mv core/build/browser-runtime core-runtime
@@ -84,7 +84,7 @@ jobs:
 
   publish:
     needs: browser
-    if: false # Alpha.20 candidate acceptance only; publication requires a separate approved change.
+    if: false # PW1 candidate acceptance only; publication requires a separate approved change.
     runs-on: ubuntu-24.04
     permissions:
       contents: write
