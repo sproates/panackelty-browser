@@ -6,8 +6,8 @@ This repository owns the browser-specific WASI build, host adapter, JavaScript r
 
 ## Core dependency
 
-This unpublished PW1 candidate pins core commit
-`14ae8db65800eb702c2707184f96b1d848f12a39`. CI materialises the compiler, VM and
+This unpublished PW2 candidate pins core commit
+`b200b7fb27c6997a8e7374601fe527d6222b6175`. CI materialises the compiler, VM and
 standard library together from that exact checkout. It does not follow core main
 or fetch a development release URL.
 
@@ -15,7 +15,8 @@ Public scoped workers execute in the browser's existing Web Worker. They are
 cooperative tasks in one VM, not extra JavaScript workers or multicore tasks.
 Source/saved v11 execution, typed recovery, cancellation and stop/restart are
 covered in Chromium, Firefox and WebKit. See [PW1 compatibility evidence](PW1_COMPATIBILITY.md).
-Nested scopes, channels and worker host I/O remain outside this first slice.
+Typed channels and streaming pools are covered by [PW2 compatibility evidence](PW2_COMPATIBILITY.md).
+Nested scopes and worker host I/O remain later work.
 
 The compiler seed remains encoded as v10 and emits v11 for scoped programs.
 The runtime bundle explicitly declares support for both formats. Console output
@@ -55,7 +56,7 @@ Generated assets are content-addressed and are not committed.
 ## Website artifact publication
 
 Check packages the exact tested `build/playground` tree into `playground.tar.gz`
-and `SHA256SUMS`. The PW1 candidate workflow does not publish them.
+and `SHA256SUMS`. The PW2 candidate workflow does not publish them.
 A separately approved change must re-enable publication after core release
 verification. On that approved publishing revision, a successful `main` run
 publishes the immutable browser package version tag. Pull requests never publish.

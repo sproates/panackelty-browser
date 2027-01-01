@@ -395,3 +395,37 @@ test('WASI console completion preserves streams, newlines and the message bound'
    }`);
   assert.equal(refused.status,0,refused.stderr);assert.equal(refused.stdout,'refused\n');
 });
+
+test('PW2 channels stream, drain, fail and cancel in WASI',async()=>{
+  const {poolSource,poolSaturated,poolEmpty,poolFailure,channelCancellation}=await import('./public_channels.mjs');
+  for(const [source,expected] of [[poolSource,'6 results; total 91\n'],[poolSaturated,'64 results; total 89440\n'],[poolEmpty,'0 results; total 0\n'],[channelCancellation,'42\n']]) {
+    const result=await run(source);assert.equal(result.status,0,result.stderr);assert.equal(result.stdout,expected);
+  }
+  const failed=await run(poolFailure);assert.equal(failed.status,1);assert.equal(failed.stdout,'');assert.match(failed.stderr,/expected transform failure/);
+});
+
+test('PW2 exact module pair compiles identically and runs source-free in WASI',async()=>{
+  const {poolModule,poolMain}=await import('./public_channels.mjs');
+  for(const failure of [false,true]) {
+  const source=failure ? poolModule.replace('result = value * value','if value == 3 {return Error("expected transform failure")}\n        result = value * value') : poolModule;
+  const output=new File([]);
+  const compiled=await execute(module,['run','/compiler.bc','compile','/main.panack','-o','/main.bc'],new Map([
+    ['stdlib',stdlibDirectory(stdlib)],['compiler.bc',new File(compiler,{readonly:true})],
+    ['main.panack',new File(new TextEncoder().encode(poolMain),{readonly:true})],
+    ['pool.panack',new File(new TextEncoder().encode(source),{readonly:true})],['main.bc',output]
+  ]),{writable:output});
+  assert.equal(compiled.status,0,compiled.stderr);
+  const bytes=Buffer.from(output.data);assert.equal(bytes.readUInt16BE(9),11);
+  const saved=new Map([['main.bc',new File(bytes,{readonly:true})]]);
+  const checked=await execute(module,['check','/main.bc'],saved);assert.equal(checked.status,0,checked.stderr);
+  const result=await execute(module,['run','/main.bc'],saved);
+  assert.equal(result.status,failure ? 1 : 0,result.stderr);assert.equal(result.stdout,failure ? '' : '6 results; total 91\n');
+  if(failure) assert.match(result.stderr,/expected transform failure/);
+  const work=fs.mkdtempSync(path.join(os.tmpdir(),'panack-channels-wasi-'));
+  try {
+    fs.writeFileSync(path.join(work,'main.panack'),poolMain);fs.writeFileSync(path.join(work,'pool.panack'),source);
+    const native=spawnSync('./panack-vm',['run','bootstrap/compiler-v10.bc','compile',path.join(work,'main.panack'),'-o',path.join(work,'main.bc')],{cwd:root,encoding:'utf8',env:{...process.env,PANACKELTY_STDLIB_PATH:path.join(root,'src/stdlib')}});
+    assert.equal(native.status,0,native.stderr);assert.deepEqual(fs.readFileSync(path.join(work,'main.bc')),bytes);
+  } finally {fs.rmSync(work,{recursive:true,force:true});}
+  }
+});
