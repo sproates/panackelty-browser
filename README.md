@@ -6,8 +6,8 @@ This repository owns the browser-specific WASI build, host adapter, JavaScript r
 
 ## Core dependency
 
-This unpublished PW3 candidate pins core commit
-`1abe7d628a1d1bf33963ce3ca3ced803acf71953`. CI materialises the compiler, VM and
+This unpublished PW4 candidate pins core commit
+`8cd5de3b7ee4d1f581abbca729a407e0d26673bd`. CI materialises the compiler, VM and
 standard library together from that exact checkout. It does not follow core main
 or fetch a development release URL.
 
@@ -16,11 +16,11 @@ cooperative tasks in one VM, not extra JavaScript workers or multicore tasks.
 Source/saved v11 execution, typed recovery, cancellation and stop/restart are
 covered in Chromium, Firefox and WebKit. See [PW1 compatibility evidence](PW1_COMPATIBILITY.md).
 Typed channels and streaming pools are covered by [PW2 compatibility evidence](PW2_COMPATIBILITY.md).
-Nested scopes and ancestor borrowing are covered by [PW3 compatibility evidence](PW3_COMPATIBILITY.md). Worker host I/O remains later work.
+Nested scopes and ancestor borrowing are covered by [PW3 compatibility evidence](PW3_COMPATIBILITY.md). Worker host output and backend refusals are covered by [PW4 compatibility evidence](PW4_COMPATIBILITY.md).
 
 The compiler seed remains encoded as v10 and emits v11 for scoped programs.
 The runtime bundle explicitly declares support for both formats. Console output
-after a scope completes uses bounded captured standard streams. Unsupported host
+inside and outside a scope uses bounded captured standard streams. Unsupported host
 services and native private runtime-report descriptors remain refused.
 
 This branch does not publish browser assets or change the website. The retained
@@ -56,7 +56,7 @@ Generated assets are content-addressed and are not committed.
 ## Website artifact publication
 
 Check packages the exact tested `build/playground` tree into `playground.tar.gz`
-and `SHA256SUMS`. The PW3 candidate workflow does not publish them.
+and `SHA256SUMS`. The PW4 candidate workflow does not publish them.
 A separately approved change must re-enable publication after core release
 verification. On that approved publishing revision, a successful `main` run
 publishes the immutable browser package version tag. Pull requests never publish.

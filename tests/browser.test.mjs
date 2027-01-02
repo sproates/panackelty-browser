@@ -279,3 +279,13 @@ test('PW3 nested scopes preserve capacity, replies and cancellation in real brow
  await expect(page.locator('#output')).toContainText('Stopped.');
  await run(page,nestedStream);await expect(page.locator('#output')).toHaveText('64 results; total 89440\n');
 });
+
+test('PW4 worker console output and backend refusals work in real browsers',async({page})=>{
+ const {hostOutput,hostRefusals}=await import('./public_host.mjs');
+ await page.goto('/playground/');
+ await run(page,hostOutput);await expect(page.locator('#output')).toHaveText('worker output\n42\n');
+ for(const [name,source] of hostRefusals) {
+  await run(page,source);await expect(page.locator('#output'),name).toHaveText('refused\n');
+ }
+ await run(page,hostOutput);await expect(page.locator('#output')).toHaveText('worker output\n42\n');
+});

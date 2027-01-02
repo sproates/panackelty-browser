@@ -185,3 +185,7 @@ VMSchemaStatus filesystem_stage_result(VM *vm, VMSchemaHandle *type, const Value
         raw->as.named.count != 1 || !strcmp(raw->as.named.name, "Ok")) return SCHEMA_INVALID;
     return typed_host_result(type, raw, out);
 }
+
+/* Browser scopes cannot acquire staged filesystem objects. */
+void filesystem_stage_destroy_deferred_owned(VM *vm, VMIOOwner *owner)
+{ (void)vm; (void)owner; }
