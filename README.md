@@ -6,8 +6,8 @@ This repository owns the browser-specific WASI build, host adapter, JavaScript r
 
 ## Core dependency
 
-This unpublished PW4 candidate pins core commit
-`8cd5de3b7ee4d1f581abbca729a407e0d26673bd`. CI materialises the compiler, VM and
+This unpublished PW6 candidate pins core commit
+`1e3179125028a2a166a10be73aa3766e889e71ec`. CI materialises the compiler, VM and
 standard library together from that exact checkout. It does not follow core main
 or fetch a development release URL.
 
@@ -17,6 +17,7 @@ Source/saved v11 execution, typed recovery, cancellation and stop/restart are
 covered in Chromium, Firefox and WebKit. See [PW1 compatibility evidence](PW1_COMPATIBILITY.md).
 Typed channels and streaming pools are covered by [PW2 compatibility evidence](PW2_COMPATIBILITY.md).
 Nested scopes and ancestor borrowing are covered by [PW3 compatibility evidence](PW3_COMPATIBILITY.md). Worker host output and backend refusals are covered by [PW4 compatibility evidence](PW4_COMPATIBILITY.md).
+Ordered map results, error policies and higher-order captures are covered by [PW6 compatibility evidence](PW6_COMPATIBILITY.md).
 
 The compiler seed remains encoded as v10 and emits v11 for scoped programs.
 The runtime bundle explicitly declares support for both formats. Console output
@@ -56,7 +57,7 @@ Generated assets are content-addressed and are not committed.
 ## Website artifact publication
 
 Check packages the exact tested `build/playground` tree into `playground.tar.gz`
-and `SHA256SUMS`. The PW4 candidate workflow does not publish them.
+and `SHA256SUMS`. The PW6 candidate workflow does not publish them.
 A separately approved change must re-enable publication after core release
 verification. On that approved publishing revision, a successful `main` run
 publishes the immutable browser package version tag. Pull requests never publish.

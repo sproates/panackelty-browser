@@ -483,3 +483,18 @@ test('PW4 scoped output and native-service refusal survive source-free WASI repl
   assert.equal(saved.status,0,saved.stderr);assert.equal(saved.stdout,expected,name);
  }
 });
+
+test('PW6 map and higher-order handlers survive source-free WASI replay',async()=>{
+ const {mapCases}=await import('./public_map.mjs');
+ for(const [name,source] of mapCases) {
+  const result=await run(source);assert.equal(result.status,0,name+': '+result.stderr);assert.equal(result.stdout,'ok\n',name);
+  const output=new File([]);
+  const compiled=await execute(module,['run','/compiler.bc','compile','/main.panack','-o','/main.bc'],new Map([
+   ['stdlib',stdlibDirectory(stdlib)],['compiler.bc',new File(compiler,{readonly:true})],
+   ['main.panack',new File(new TextEncoder().encode(source),{readonly:true})],['main.bc',output]
+  ]),{writable:output});
+  assert.equal(compiled.status,0,name+': '+compiled.stderr);
+  const saved=await execute(module,['run','/main.bc'],new Map([['main.bc',new File(output.data,{readonly:true})]]));
+  assert.equal(saved.status,0,name+': '+saved.stderr);assert.equal(saved.stdout,'ok\n',name);
+ }
+});
