@@ -289,3 +289,17 @@ test('PW4 worker console output and backend refusals work in real browsers',asyn
  }
  await run(page,hostOutput);await expect(page.locator('#output')).toHaveText('worker output\n42\n');
 });
+
+test('PW6 map preserves results, limits and capture boundaries with Stop/restart',async({page})=>{
+ const {mapCases,mapLoop}=await import('./public_map.mjs');
+ await page.goto('/playground/');
+ for(const [name,source] of mapCases) {
+  await run(page,source);await expect(page.locator('#output'),name).toHaveText('ok\n');
+ }
+ await page.locator('#source').fill(mapLoop);
+ await page.getByRole('button',{name:'Run program',exact:true}).click();
+ await expect(page.locator('#status')).toHaveText('Running…');
+ await page.getByRole('button',{name:'Stop',exact:true}).click();
+ await expect(page.locator('#output')).toContainText('Stopped.');
+ await run(page,mapCases[0][1]);await expect(page.locator('#output')).toHaveText('ok\n');
+});

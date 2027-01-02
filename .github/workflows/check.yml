@@ -20,12 +20,12 @@ jobs:
       - uses: actions/checkout@v6
         with:
           repository: sproates/panackelty
-          ref: 8cd5de3b7ee4d1f581abbca729a407e0d26673bd
+          ref: 1e3179125028a2a166a10be73aa3766e889e71ec
           path: core
           persist-credentials: false
-      - name: Materialise pinned PW4 candidate bundle
+      - name: Materialise pinned PW6 candidate bundle
         run: |
-          test "$(git -C core rev-parse HEAD)" = 8cd5de3b7ee4d1f581abbca729a407e0d26673bd
+          test "$(git -C core rev-parse HEAD)" = 1e3179125028a2a166a10be73aa3766e889e71ec
           test "$(cat core/VERSION)" = 0.1.0-alpha.20
           sh core/tests/browser_runtime_bundle.sh
           mv core/build/browser-runtime core-runtime
@@ -84,7 +84,7 @@ jobs:
 
   publish:
     needs: browser
-    if: false # PW4 candidate acceptance only; publication requires a separate approved change.
+    if: false # PW6 candidate acceptance only; publication requires a separate approved change.
     runs-on: ubuntu-24.04
     permissions:
       contents: write
