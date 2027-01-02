@@ -26,5 +26,5 @@ export const workerCancellation=workerRecovery
  .replace('Error("expected")','while true {} Ok(value)')
  .replace(' match await w.join(task)', ' stopped <- w.cancel(task) or p {return Error(p.render())}\n match await w.join(task)')
  .replace('w.JoinError.Cancelled()=>Error("cancelled")','w.JoinError.Cancelled()=>Ok(42)');
-export const workerUnsupported=workerSource.replace('Ok(value * 2)', 'written=await console.write_line("forbidden"); Ok(value * 2)');
+export const workerUnsupported=workerSource.replace('Ok(value * 2)', 'chunk=await console.read(1); Ok(value * 2)');
 export const workerLoop=workerSource.replace('Ok(value * 2)', 'while true {} Ok(value * 2)');

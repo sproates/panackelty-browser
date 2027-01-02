@@ -468,3 +468,18 @@ test('PW3 nested scopes preserve limits, replies and ancestor messages in WASI',
   } finally {fs.rmSync(work,{recursive:true,force:true});}
  }
 });
+
+test('PW4 scoped output and native-service refusal survive source-free WASI replay',async()=>{
+ const {hostOutput,hostRefusals}=await import('./public_host.mjs');
+ for(const [name,source,expected] of [['output',hostOutput,'worker output\n42\n'],...hostRefusals.map(([name,source])=>[name,source,'refused\n'])]) {
+  const result=await run(source);assert.equal(result.status,0,result.stderr);assert.equal(result.stdout,expected,name);
+  const output=new File([]);
+  const compiled=await execute(module,['run','/compiler.bc','compile','/main.panack','-o','/main.bc'],new Map([
+   ['stdlib',stdlibDirectory(stdlib)],['compiler.bc',new File(compiler,{readonly:true})],
+   ['main.panack',new File(new TextEncoder().encode(source),{readonly:true})],['main.bc',output]
+  ]),{writable:output});
+  assert.equal(compiled.status,0,compiled.stderr);
+  const saved=await execute(module,['run','/main.bc'],new Map([['main.bc',new File(output.data,{readonly:true})]]));
+  assert.equal(saved.status,0,saved.stderr);assert.equal(saved.stdout,expected,name);
+ }
+});
