@@ -6,8 +6,8 @@ This repository owns the browser-specific WASI build, host adapter, JavaScript r
 
 ## Core dependency
 
-This unpublished PW2 candidate pins core commit
-`b200b7fb27c6997a8e7374601fe527d6222b6175`. CI materialises the compiler, VM and
+This unpublished PW3 candidate pins core commit
+`1abe7d628a1d1bf33963ce3ca3ced803acf71953`. CI materialises the compiler, VM and
 standard library together from that exact checkout. It does not follow core main
 or fetch a development release URL.
 
@@ -16,7 +16,7 @@ cooperative tasks in one VM, not extra JavaScript workers or multicore tasks.
 Source/saved v11 execution, typed recovery, cancellation and stop/restart are
 covered in Chromium, Firefox and WebKit. See [PW1 compatibility evidence](PW1_COMPATIBILITY.md).
 Typed channels and streaming pools are covered by [PW2 compatibility evidence](PW2_COMPATIBILITY.md).
-Nested scopes and worker host I/O remain later work.
+Nested scopes and ancestor borrowing are covered by [PW3 compatibility evidence](PW3_COMPATIBILITY.md). Worker host I/O remains later work.
 
 The compiler seed remains encoded as v10 and emits v11 for scoped programs.
 The runtime bundle explicitly declares support for both formats. Console output
@@ -56,7 +56,7 @@ Generated assets are content-addressed and are not committed.
 ## Website artifact publication
 
 Check packages the exact tested `build/playground` tree into `playground.tar.gz`
-and `SHA256SUMS`. The PW2 candidate workflow does not publish them.
+and `SHA256SUMS`. The PW3 candidate workflow does not publish them.
 A separately approved change must re-enable publication after core release
 verification. On that approved publishing revision, a successful `main` run
 publishes the immutable browser package version tag. Pull requests never publish.
@@ -90,7 +90,7 @@ No website deployment occurs from this repository.
 ## Validation ownership
 
 This repository owns the complete suite migrated from core: the runtime tests
-(including exact results for all 145 VM corpus cases), the asset identity test, release safety tests, and thirteen browser
+(including exact results for all 145 VM corpus cases), the asset identity test, release safety tests, and fourteen browser
 scenarios in each of Chromium, Firefox and WebKit. These cover every example,
 native CLI output and bytecode equivalence, bounds, cancellation, timeout,
 diagnostics, host restrictions, layout, navigation and real HTTP cache upgrades.
